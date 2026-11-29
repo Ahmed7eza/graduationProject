@@ -41,6 +41,15 @@ const loginValidation = [
   check("password").notEmpty().withMessage("This field is required"),
 ];
 
+const refreshTokenValidation = [
+  check("refreshToken")
+    .isString()
+    .withMessage("Refresh token must be a string")
+    .bail()
+    .notEmpty()
+    .withMessage("Refresh token is required"),
+];
+
 const forgotPasswordValidation = [
   check("email")
     .notEmpty()
@@ -106,4 +115,5 @@ module.exports = {
   forgotPasswordValidation,
   verifyResetCodeValidation,
   resetPasswordValidation,
+  refreshTokenValidation,
 };

@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt");
 const generateJWT = require("../utils/generateJWT");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
+const generateRefreshToken = require("../utils/generateRefreshToken");
 
 const register = async (req, res, next) => {
   try {
@@ -65,17 +66,77 @@ const login = async (req, res, next) => {
         data: null,
       });
     }
-    const token = await generateJWT({
+    const accessToken = await generateJWT({
       _id: existingUser._id,
       email: Email,
     });
+    const { refreshToken, hashedToken, expiresAt } = generateRefreshToken();
+    existingUser.refreshToken = hashedToken;
+    existingUser.refreshTokenExpires = expiresAt;
+    await existingUser.save();
     return res
       .status(200)
-      .json({ success: true, message: "login successfully", data: { token } });
+      .json({ success: true, message: "login successfully", data: { accessToken, refreshToken } });
   } catch (error) {
     return res
       .status(500)
       .json({ success: false, message: "Error login", data: null });
+  }
+};
+
+const refreshAccessToken = async (req, res, next) => {
+  try {
+    const { refreshToken } = req.body;
+    if (!refreshToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Refresh token is required",
+        data: null,
+      });
+    }
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
+    const user = await User.findOne({
+      refreshToken: hashedToken,
+      refreshTokenExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired refresh token",
+        data: null,
+      });
+    }
+    const accessToken = await generateJWT({
+      _id: user._id,
+      email: user.email,
+    });
+
+    const {
+      refreshToken: newRefreshToken,
+      hashedToken: newHashedToken,
+      expiresAt,
+    } = generateRefreshToken();
+    user.refreshToken = newHashedToken;
+    user.refreshTokenExpires = expiresAt;
+    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: "Token refreshed successfully",
+      data: {
+        accessToken,
+        refreshToken: newRefreshToken,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Error refreshing token",
+      data: null,
+    });
   }
 };
 
@@ -243,4 +304,5 @@ module.exports = {
   forgotPassword,
   verifyResetCode,
   resetPassword,
+  refreshAccessToken,
 };

@@ -21,4 +21,31 @@ router
     userController.deleteProfile,
   );
 
+router
+  .route("/change-email")
+  .patch(
+    verifyToken,
+    userValidation.changeEmailValidation,
+    validateRequest,
+    userController.changeEmail,
+  );
+
+router
+  .route("/change-password")
+  .patch(
+    verifyToken,
+    userValidation.changePasswordValidation,
+    validateRequest,
+    userController.changePassword,
+  );
+
+router
+  .route("/fears")
+  .patch(
+    verifyToken,
+    userValidation.selectedFearsValidation,
+    validateRequest,
+    userController.updateSelectedFears,
+  );
+
 module.exports = router;

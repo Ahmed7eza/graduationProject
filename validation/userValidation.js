@@ -39,16 +39,95 @@ const updateProfileValidation = [
   }),
 ];
 
-const deleteProfileValidation = [
+const changeEmailValidation = [
+  check("email")
+    .notEmpty()
+    .withMessage("This field is required")
+    .bail()
+    .isEmail()
+    .withMessage("This must be an email")
+    .normalizeEmail(),
   check("password")
     .isString()
     .bail()
-    .trim()
     .notEmpty()
     .withMessage("This field is required"),
 ];
 
+const changePasswordValidation = [
+  check("currentPassword")
+    .isString()
+    .bail()
+    .notEmpty()
+    .withMessage("This field is required"),
+  check("newPassword")
+    .isString()
+    .withMessage("Password must be a string")
+    .bail()
+    .notEmpty()
+    .withMessage("This field is required")
+    .bail()
+    .isLength({ min: 8 })
+    .withMessage("The password must be at least 8 characters"),
+  check("confirmNewPassword")
+    .isString()
+    .withMessage("Password must be a string")
+    .bail()
+    .notEmpty()
+    .withMessage("you must write the password again here")
+    .bail()
+    .custom((value, { req }) => {
+      if (value === req.body.newPassword) return true;
+      else throw new Error(`Password doesn't match`);
+    }),
+];
+
+const deleteProfileValidation = [
+  check("password")
+    .isString()
+    .bail()
+    .notEmpty()
+    .withMessage("This field is required"),
+];
+
+const allowedFears = [
+  "darkness",
+];
+
+const selectedFearsValidation = [
+  check("selectedFears")
+    .exists()
+    .withMessage("Selected fears are required")
+    .bail()
+    .isArray()
+    .withMessage("Selected fears must be an array")
+    .bail()
+    .custom((fears) => {
+      if (fears.length === 0) {
+        throw new Error("You must select at least one fear");
+      }
+
+      const isValid = fears.every(
+        (fear) =>
+          typeof fear === "string" && allowedFears.includes(fear),
+      );
+
+      if (!isValid) {
+        throw new Error("One or more selected fears are invalid");
+      }
+
+      if (new Set(fears).size !== fears.length) {
+        throw new Error("Duplicate fears are not allowed");
+      }
+
+      return true;
+    }),
+];
+
 module.exports = {
   updateProfileValidation,
+  changeEmailValidation,
+  changePasswordValidation,
   deleteProfileValidation,
+  selectedFearsValidation,
 };
