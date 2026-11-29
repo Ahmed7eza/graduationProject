@@ -1,9 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const authController = require("../controllers/authController");
-const verifyToken = require("../middleware/authMiddleware");
 const validation = require("../validation/authValidation");
-const validateRequest = require("../middleware/vaildationRequest");
+const validateRequest = require("../middleware/validationRequest");
 
 router.route("/register").post(
   validation.registerValidation,
@@ -15,9 +14,13 @@ router.route("/login").post( validation.loginValidation,
   validateRequest,
   authController.login);
 
-router.route("/test").get(verifyToken, (req, res)=>{
-  res.status(200).json({message: "Access granted"})
-})
+router.route("/forgot-password").post(validation.forgotPasswordValidation,validateRequest,authController.forgotPassword);
+
+router.route("/verify-reset-code").post(validation.verifyResetCodeValidation,validateRequest,authController.verifyResetCode);
+
+router.route("/reset-password").post(validation.resetPasswordValidation,validateRequest,authController.resetPassword);
+
+
 
 
 module.exports = router;

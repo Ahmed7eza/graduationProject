@@ -4,12 +4,15 @@ const mongoose = require('mongoose');
 require("dotenv").config();
 const PORT = process.env.PORT || 3500;
 const MONGO_URL = process.env.MONGO_URL;
-const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/user", userRoutes);
 
 app.use((req, res, next) => {
   return res

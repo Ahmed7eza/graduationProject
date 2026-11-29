@@ -25,6 +25,14 @@ const userSchema = new mongoose.Schema({
     childAge:{
         type: Number,
         required: true
+    },
+    passwordResetToken:{
+        type: String,
+        default: null
+    },
+    passwordResetExpires:{
+        type: Date,
+        default: null
     }
 });
 
