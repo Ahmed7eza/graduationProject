@@ -22,6 +22,9 @@ const register = async (req, res, next) => {
       password: hashedPassword,
       childName: req.body.childName,
       childAge: req.body.childAge,
+      childGender: req.body.childGender,
+      favouriteCartoon: req.body.favouriteCartoon,
+      interests: req.body.interests,
     });
     await user.save();
     const userData = {
@@ -30,6 +33,9 @@ const register = async (req, res, next) => {
       email: user.email,
       childName: user.childName,
       childAge: user.childAge,
+      childGender:user.childGender,
+      favouriteCartoon: user.favouriteCartoon,
+      interests: user.interests,
     };
     res.status(201).json({
       success: true,

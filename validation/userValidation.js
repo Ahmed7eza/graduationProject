@@ -24,11 +24,57 @@ const updateProfileValidation = [
     .notEmpty()
     .withMessage("This field is required")
     .bail()
-    .isInt({ min: 4, max: 8 })
-    .withMessage("The Age must be between 4 and 8 years old"),
+    .isInt({ min: 4, max: 10 })
+    .withMessage("The Age must be between 4 and 10 years old"),
+
+  check("childGender")
+    .optional()
+    .notEmpty()
+    .withMessage("This field is required")
+    .bail()
+    .isIn(["Male", "Female"])
+    .withMessage("Gender must be either Male or Female"),
+
+  check("favouriteCartoon")
+    .optional()
+    .isString()
+    .withMessage("This field must be characters")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("This field is required"),
+
+  check("interests")
+    .optional()
+    .isArray()
+    .withMessage("This field must be an array")
+    .bail()
+    .custom((interests) => {
+      if (!Array.isArray(interests)) {
+        throw new Error("This field must be an array");
+      }
+      if (interests.length === 0) {
+        throw new Error("You must select at least one interest");
+      }
+      const isValid = interests.every(
+        (interest) =>
+          typeof interest === "string" && interest.trim().length > 0,
+      );
+      if (!isValid) {
+        throw new Error("All interests must be non-empty strings");
+      }
+      return true;
+    }),
 
   check().custom((value, { req }) => {
-    const allowedFields = ["parentName", "childName", "childAge"];
+    const allowedFields = [
+      "parentName",
+      "childName",
+      "childAge",
+      "childGender",
+      "favouriteCartoon",
+      "interests",
+    ];
     const isValid = Object.keys(req.body).every((field) =>
       allowedFields.includes(field),
     );
@@ -90,9 +136,7 @@ const deleteProfileValidation = [
     .withMessage("This field is required"),
 ];
 
-const allowedFears = [
-  "darkness",
-];
+const allowedFears = ["darkness"];
 
 const selectedFearsValidation = [
   check("selectedFears")
@@ -108,8 +152,7 @@ const selectedFearsValidation = [
       }
 
       const isValid = fears.every(
-        (fear) =>
-          typeof fear === "string" && allowedFears.includes(fear),
+        (fear) => typeof fear === "string" && allowedFears.includes(fear),
       );
 
       if (!isValid) {

@@ -28,7 +28,7 @@ const getProfile = async (req, res, next) => {
 const updateProfile = async (req, res, next) => {
   try {
     const user = await User.findById(req.currentUser._id).select(
-      "-password -passwordResetToken -passwordResetExpires -__v",
+      "-password -passwordResetToken -passwordResetExpires -__v -refreshToken -refreshTokenExpires",
     );
     if (!user) {
       return res
@@ -42,6 +42,12 @@ const updateProfile = async (req, res, next) => {
       updateData.childName = req.body.childName;
     if (req.body.childAge !== undefined)
       updateData.childAge = req.body.childAge;
+    if (req.body.childGender !== undefined)
+      updateData.childGender = req.body.childGender;
+    if (req.body.favouriteCartoon !== undefined)
+      updateData.favouriteCartoon = req.body.favouriteCartoon;
+    if (req.body.interests !== undefined && Array.isArray(req.body.interests))
+      updateData.interests = req.body.interests;
     const fields = Object.keys(updateData);
     if (fields.length === 0) {
       return res

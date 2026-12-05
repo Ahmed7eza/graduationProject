@@ -7,12 +7,14 @@ const MONGO_URL = process.env.MONGO_URL;
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const userRoutes = require("./routes/userRoutes");
+const assessmentRoutes = require("./routes/assessmentRoutes");
 
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/assessment", assessmentRoutes);
 
 app.use((req, res, next) => {
   return res
