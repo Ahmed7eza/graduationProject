@@ -27,8 +27,40 @@ const registerValidation = [
     .notEmpty()
     .withMessage("This field is required")
     .bail()
-    .isInt({ min: 4, max: 8 })
-    .withMessage("The Age must be between 4 and 8 years old"),
+    .isInt({ min: 4, max: 10 })
+    .withMessage("The Age must be between 4 and 10 years old"),
+  check("childGender")
+    .notEmpty()
+    .withMessage("This field is required")
+    .bail()
+    .isIn(["Male", "Female"])
+    .withMessage("Gender must be either Male or Female"),
+  check("favouriteCartoon")
+    .notEmpty()
+    .withMessage("This field is required")
+    .bail()
+    .isString()
+    .withMessage("Favourite cartoon must be a string"),
+  check("interests")
+    .notEmpty()
+    .withMessage("This field is required")
+    .bail()
+    .isArray()
+    .withMessage("Selected interest must be an array")
+    .bail()
+    .custom((interests) => {
+      if (interests.length === 0) {
+        throw new Error("You must select at least one interest");
+      }
+      const isValid = interests.every(
+        (interest) =>
+          typeof interest === "string" && interest.trim().length > 0,
+      );
+      if (!isValid) {
+        throw new Error("All interests must be non-empty strings");
+      }
+      return true;
+    }),
 ];
 
 const loginValidation = [

@@ -26,6 +26,19 @@ const userSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  childGender:{
+    type: String,
+    required: true,
+    enum: ["Male", "Female"],
+  },
+  favouriteCartoon:{
+    type: String,
+    required: true
+  },
+  interests:{
+    type: [String],
+    required: true
+  },
   passwordResetToken: {
     type: String,
     default: null,
