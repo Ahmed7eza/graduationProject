@@ -11,6 +11,11 @@ const optionSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+      max: 3,
+      validate: {
+        validator: Number.isInteger,
+        message: "Score must be an integer",
+      },
     },
   },
   { _id: false },
@@ -29,11 +34,6 @@ const assessmentQuestionSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-    },
-    target: {
-      type: String,
-      required: true,
-      enum: ["Parent", "Child"],
     },
     options: {
       type: [optionSchema],
@@ -56,7 +56,7 @@ const assessmentQuestionSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-assessmentQuestionSchema.index({ target: 1, order: 1 }, { unique: true });
+assessmentQuestionSchema.index({ order: 1 }, { unique: true });
 
 const AssessmentQuestion = mongoose.model(
   "AssessmentQuestion",
